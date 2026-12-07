@@ -51,6 +51,16 @@ HEATMAP_SIZE = (8, 6.5)
 HISTOGRAM_BINS = 30
 HISTOGRAM_BIN_WIDTH = 7  # 10..100 events gives 13 classes of equal width
 HEATMAP_COLORS = "Blues"
+GRID_ALPHA = 0.4
+
+# drawn from thickest to thinnest, so that no curve is fully hidden
+SERIES_STYLES = (
+    {"linewidth": 5, "linestyle": "-", "marker": "o", "markersize": 12},
+    {"linewidth": 3, "linestyle": "--", "marker": "s", "markersize": 8},
+    {"linewidth": 1.5, "linestyle": ":", "marker": "^", "markersize": 5},
+)
+FAILURE_MARKER_SIZES = (260, 140, 60)  # same idea for timeout markers
+LOG_SCALE_COLUMNS = ("mean_time_s", "pattern_count")
 
 # sequences
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"

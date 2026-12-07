@@ -23,6 +23,8 @@ def plot_event_frequencies(frequencies):
     axis.set_xlabel("Service")
     axis.set_ylabel("Nombre d'événements")
     axis.tick_params(axis="x", rotation=45)
+    axis.grid(True, alpha=config.GRID_ALPHA)
+    axis.set_axisbelow(True)  # grid behind the bars
     return figure
 
 
@@ -42,16 +44,18 @@ def plot_length_histogram(lengths):
     bins = np.arange(lengths["n_events"].min() - 0.5,
                      lengths["n_events"].max() + width, width)
 
-    for status, label in config.STATUS_LABELS.items():
+    for index, (status, label) in enumerate(config.STATUS_LABELS.items()):
         values = lengths.loc[lengths["status"] == status, "n_events"]
         if values.empty:
             continue
         # percentages, because the groups don't have the same size
         weights = np.full(len(values), 100 / len(values))
-        # outlines only, filled bars were hiding each other
+        style = config.SERIES_STYLES[index]
         axis.hist(values, bins=bins, weights=weights, label=label,
-                  histtype="step", linewidth=2)
+                  histtype="step", linewidth=style["linewidth"],
+                  linestyle=style["linestyle"])
 
+    axis.grid(True, alpha=config.GRID_ALPHA)
     axis.set_title("Longueur des séquences par groupe de clients")
     axis.set_xlabel("Nombre d'événements par client")
     axis.set_ylabel("Clients du groupe (%)")
@@ -113,10 +117,11 @@ def plot_benchmark(results, column, y_label, title):
     labels = {config.GROUP_ALL: "Tous", config.GROUP_RETAINED: "Fidèles",
               config.GROUP_CHURNED: "Désabonnés"}
 
-    for group, rows in results.groupby("group", sort=False):
+    for index, (group, rows) in enumerate(results.groupby("group", sort=False)):
+        style = config.SERIES_STYLES[index]
         done = rows[rows["status"] == config.STATUS_OK]
         line, = axis.plot(done["min_support"] * 100, done[column].astype(float),
-                          marker="o", label=labels[group])
+                          label=labels[group], **style)
 
         failed = rows[rows["status"].isin(
             [config.STATUS_TIMEOUT, config.STATUS_ERROR])]
@@ -126,16 +131,25 @@ def plot_benchmark(results, column, y_label, title):
             label = f"{labels[group]} : {reason}"
             support = row["min_support"] * 100
             if column == "mean_time_s" and is_timeout:
-                axis.scatter(support, config.TIMEOUT_SECONDS, marker="X", s=80,
+                axis.scatter(support, config.TIMEOUT_SECONDS, marker="X",
+                             s=config.FAILURE_MARKER_SIZES[index],
                              color=line.get_color(), label=label)
             else:
                 # no value to show, only mark the support
-                axis.axvline(support, linestyle=":", color=line.get_color(),
-                             label=label)
+                axis.axvline(support, color=line.get_color(), label=label,
+                             linewidth=style["linewidth"],
+                             linestyle=style["linestyle"], alpha=0.6)
 
+    if column in config.LOG_SCALE_COLUMNS:
+        axis.set_yscale("log")
+        y_label += " - échelle log"
+
+    axis.set_xticks(results["min_support"].unique() * 100)
+    axis.tick_params(axis="x", labelrotation=90)
     axis.invert_xaxis()  # the problem gets harder towards the right
+    axis.grid(True, alpha=config.GRID_ALPHA)
     axis.set_title(title)
     axis.set_xlabel("Support minimum (%)")
     axis.set_ylabel(y_label)
-    axis.legend()
+    axis.legend(handlelength=4)  # long enough to see the line styles
     return figure
