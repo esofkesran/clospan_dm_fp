@@ -51,3 +51,27 @@ HEATMAP_SIZE = (8, 6.5)
 HISTOGRAM_BINS = 30
 HISTOGRAM_BIN_WIDTH = 7  # 10..100 events gives 13 classes of equal width
 HEATMAP_COLORS = "Blues"
+
+# sequences
+PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
+ITEM_CODES_FILE = PROCESSED_DIR / "item_codes.csv"
+
+VIEW_FULL = "full"          # whole history
+VIEW_ADOPTION = "adoption"  # first use of each service only
+
+GROUP_ALL = "all"
+GROUP_RETAINED = "retained"
+GROUP_CHURNED = "churned"
+GROUP_STATUS = {GROUP_RETAINED: SUBSCRIBED, GROUP_CHURNED: UNSUBSCRIBED}
+
+# databases used for the report: (view, group)
+REPORT_DATABASES = (
+    (VIEW_FULL, GROUP_ALL),
+    (VIEW_ADOPTION, GROUP_ALL),
+    (VIEW_FULL, GROUP_RETAINED),
+    (VIEW_FULL, GROUP_CHURNED),
+)
+
+# separators of the SPMF sequence format
+SPMF_ITEMSET_END = "-1"
+SPMF_SEQUENCE_END = "-2"

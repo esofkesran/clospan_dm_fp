@@ -1,8 +1,11 @@
 """Runs the pipeline without the graphical interface."""
 
+import pandas as pd
+
 import config
 import descriptive_stats as stats
 import plots
+import sequences
 from preprocessing import prepare_events
 
 
@@ -44,11 +47,34 @@ def run_descriptive_analysis(events):
         figure.savefig(config.FIGURES_DIR / f"{name}.png", dpi=config.FIGURE_DPI)
 
 
+def export_sequences(events):
+    """Builds and saves the SPMF databases used for the report.
+
+    Args:
+        events: Cleaned events.
+    """
+    config.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+
+    # keep a trace of the item coding next to the databases
+    pd.DataFrame(
+        list(config.ITEM_CODES.items()), columns=["item", "code"]
+    ).to_csv(config.ITEM_CODES_FILE, index=False)
+
+    print("\nSequence databases")
+    for view, group in config.REPORT_DATABASES:
+        selected = sequences.filter_customers(events, group)
+        database = sequences.build_sequences(selected, view)
+        path = config.PROCESSED_DIR / f"{view}_{group}.txt"
+        count = sequences.write_spmf_file(database, path)
+        print(f"{path.name}: {count} sequences, {database.str.len().sum()} items")
+
+
 def main():
     """Entry point."""
     events, report = prepare_events()
     print(report)
     run_descriptive_analysis(events)
+    export_sequences(events)
 
 
 if __name__ == "__main__":
