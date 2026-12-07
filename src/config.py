@@ -75,3 +75,28 @@ REPORT_DATABASES = (
 # separators of the SPMF sequence format
 SPMF_ITEMSET_END = "-1"
 SPMF_SEQUENCE_END = "-2"
+
+# CloSpan execution
+SPMF_JAR = PROJECT_ROOT / "lib" / "spmf.jar"
+SPMF_VERSION = "2.67"
+SPMF_ALGORITHM = "CloSpan"
+JAVA_MAX_HEAP = "4g"
+TIMEOUT_SECONDS = 300
+REPETITIONS = 3
+
+# adoption sequences have at most 8 items, so they need lower supports
+MIN_SUPPORTS = {
+    VIEW_FULL: (0.9, 0.8, 0.7, 0.6, 0.5, 0.4),
+    VIEW_ADOPTION: (0.5, 0.4, 0.3, 0.2, 0.1, 0.05),
+}
+
+STATUS_OK = "ok"
+STATUS_TIMEOUT = "timeout"
+STATUS_ERROR = "error"
+STATUS_SKIPPED = "skipped"
+
+RESULTS_DIR = PROJECT_ROOT / "results"
+PATTERNS_DIR = RESULTS_DIR / "patterns"
+LOGS_DIR = RESULTS_DIR / "logs"
+BENCHMARK_FILE = RESULTS_DIR / "benchmark.csv"
+PARAMETERS_FILE = RESULTS_DIR / "parameters.json"

@@ -92,3 +92,50 @@ def plot_heatmap(matrix, title, x_label, y_label, x_rotation=90):
         axis.text(column, row, f"{value:.0f}", ha="center", va="center",
                   color=color, fontsize=8)
     return figure
+
+
+def plot_benchmark(results, column, y_label, title):
+    """Draws a measure against the minimum support, one curve per group.
+
+    Timeouts and errors are shown apart and never joined to the curves.
+
+    Args:
+        results: Benchmark rows of a single view.
+        column: Column to plot.
+        y_label: Label of the vertical axis.
+        title: Figure title.
+
+    Returns:
+        A matplotlib Figure.
+    """
+    figure = Figure(figsize=config.FIGURE_SIZE, layout="tight")
+    axis = figure.subplots()
+    labels = {config.GROUP_ALL: "Tous", config.GROUP_RETAINED: "Fidèles",
+              config.GROUP_CHURNED: "Désabonnés"}
+
+    for group, rows in results.groupby("group", sort=False):
+        done = rows[rows["status"] == config.STATUS_OK]
+        line, = axis.plot(done["min_support"] * 100, done[column].astype(float),
+                          marker="o", label=labels[group])
+
+        failed = rows[rows["status"].isin(
+            [config.STATUS_TIMEOUT, config.STATUS_ERROR])]
+        for _, row in failed.iterrows():
+            is_timeout = row["status"] == config.STATUS_TIMEOUT
+            reason = f"> {config.TIMEOUT_SECONDS} s" if is_timeout else "échec"
+            label = f"{labels[group]} : {reason}"
+            support = row["min_support"] * 100
+            if column == "mean_time_s" and is_timeout:
+                axis.scatter(support, config.TIMEOUT_SECONDS, marker="X", s=80,
+                             color=line.get_color(), label=label)
+            else:
+                # no value to show, only mark the support
+                axis.axvline(support, linestyle=":", color=line.get_color(),
+                             label=label)
+
+    axis.invert_xaxis()  # the problem gets harder towards the right
+    axis.set_title(title)
+    axis.set_xlabel("Support minimum (%)")
+    axis.set_ylabel(y_label)
+    axis.legend()
+    return figure

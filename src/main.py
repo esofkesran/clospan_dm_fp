@@ -6,6 +6,7 @@ import config
 import descriptive_stats as stats
 import plots
 import sequences
+from benchmark import run_report_benchmarks
 from preprocessing import prepare_events
 
 
@@ -69,12 +70,35 @@ def export_sequences(events):
         print(f"{path.name}: {count} sequences, {database.str.len().sum()} items")
 
 
+def plot_benchmarks(results):
+    """Saves the performance figures of each view.
+
+    Args:
+        results: DataFrame returned by run_report_benchmarks.
+    """
+    measures = {
+        "mean_time_s": "Temps moyen (s)",
+        "mean_memory_mb": "Mémoire moyenne (Mo)",
+        "pattern_count": "Nombre de motifs fermés",
+    }
+    view_names = {config.VIEW_FULL: "historique complet",
+                  config.VIEW_ADOPTION: "adoption"}
+
+    for view, rows in results.groupby("view", sort=False):
+        for column, y_label in measures.items():
+            figure = plots.plot_benchmark(
+                rows, column, y_label, f"{y_label} - {view_names[view]}")
+            figure.savefig(config.FIGURES_DIR / f"{view}_{column}.png",
+                           dpi=config.FIGURE_DPI)
+
+
 def main():
     """Entry point."""
     events, report = prepare_events()
     print(report)
     run_descriptive_analysis(events)
     export_sequences(events)
+    plot_benchmarks(run_report_benchmarks())
 
 
 if __name__ == "__main__":
