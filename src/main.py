@@ -38,7 +38,7 @@ def run_descriptive_analysis(events):
         "adoption_ranks": plots.plot_heatmap(
             stats.adoption_rank_matrix(events),
             "Rang de première utilisation des services",
-            "Rang d'adoption", "Service"),
+            "Rang d'adoption", "Service", x_rotation=0),
     }
     for name, figure in figures.items():
         figure.savefig(config.FIGURES_DIR / f"{name}.png", dpi=config.FIGURE_DPI)

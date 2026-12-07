@@ -49,4 +49,5 @@ FIGURE_DPI = 200
 FIGURE_SIZE = (8, 4.5)
 HEATMAP_SIZE = (8, 6.5)
 HISTOGRAM_BINS = 30
+HISTOGRAM_BIN_WIDTH = 7  # 10..100 events gives 13 classes of equal width
 HEATMAP_COLORS = "Blues"

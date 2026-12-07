@@ -37,8 +37,10 @@ def plot_length_histogram(lengths):
     """
     figure = Figure(figsize=config.FIGURE_SIZE, layout="tight")
     axis = figure.subplots()
-    # same bins for both groups so that they can be compared
-    bins = np.histogram_bin_edges(lengths["n_events"], bins=config.HISTOGRAM_BINS)
+    # half-integer edges: each class holds the same number of integer values
+    width = config.HISTOGRAM_BIN_WIDTH
+    bins = np.arange(lengths["n_events"].min() - 0.5,
+                     lengths["n_events"].max() + width, width)
 
     for status, label in config.STATUS_LABELS.items():
         values = lengths.loc[lengths["status"] == status, "n_events"]
@@ -46,7 +48,9 @@ def plot_length_histogram(lengths):
             continue
         # percentages, because the groups don't have the same size
         weights = np.full(len(values), 100 / len(values))
-        axis.hist(values, bins=bins, weights=weights, alpha=0.6, label=label)
+        # outlines only, filled bars were hiding each other
+        axis.hist(values, bins=bins, weights=weights, label=label,
+                  histtype="step", linewidth=2)
 
     axis.set_title("Longueur des séquences par groupe de clients")
     axis.set_xlabel("Nombre d'événements par client")
@@ -55,7 +59,7 @@ def plot_length_histogram(lengths):
     return figure
 
 
-def plot_heatmap(matrix, title, x_label, y_label):
+def plot_heatmap(matrix, title, x_label, y_label, x_rotation=90):
     """Draws an annotated heatmap of percentages.
 
     Args:
@@ -63,13 +67,17 @@ def plot_heatmap(matrix, title, x_label, y_label):
         title: Figure title.
         x_label: Label of the horizontal axis.
         y_label: Label of the vertical axis.
+        x_rotation: Rotation of the horizontal tick labels, in degrees.
 
     Returns:
         A matplotlib Figure.
     """
     figure = Figure(figsize=config.HEATMAP_SIZE, layout="tight")
     axis = figure.subplots()
-    image = axis.imshow(matrix.values, cmap=config.HEATMAP_COLORS)
+    image = axis.imshow(matrix.values, cmap=config.HEATMAP_COLORS,
+                        aspect="auto")
+    axis.set_xticks(range(len(matrix.columns)), matrix.columns,
+                    rotation=x_rotation)
     figure.colorbar(image, ax=axis, label="Pourcentage (%)")
 
     axis.set_xticks(range(len(matrix.columns)), matrix.columns, rotation=90)
