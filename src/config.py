@@ -37,3 +37,16 @@ CHURN_TO_STATUS = {0: SUBSCRIBED, 1: UNSUBSCRIBED}
 # pseudonymisation
 PSEUDONYM_KEY_BYTES = 32
 PSEUDONYM_LENGTH = 16
+
+# outputs
+STATS_DIR = PROJECT_ROOT / "results" / "stats"
+FIGURES_DIR = PROJECT_ROOT / "results" / "figures"
+
+STATUS_LABELS = {SUBSCRIBED: "Fidèles", UNSUBSCRIBED: "Désabonnés"}
+
+# figures
+FIGURE_DPI = 200
+FIGURE_SIZE = (8, 4.5)
+HEATMAP_SIZE = (8, 6.5)
+HISTOGRAM_BINS = 30
+HEATMAP_COLORS = "Blues"
