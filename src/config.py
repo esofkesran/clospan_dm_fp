@@ -86,8 +86,8 @@ REPETITIONS = 3
 
 # adoption sequences have at most 8 items, so they need lower supports
 MIN_SUPPORTS = {
-    VIEW_FULL: (0.9, 0.8, 0.7, 0.6, 0.5, 0.4),
-    VIEW_ADOPTION: (0.5, 0.4, 0.3, 0.2, 0.1, 0.05),
+    VIEW_FULL: (0.9, 0.85, 0.8, 0.75, 0.7, 0.65, 0.6),
+    VIEW_ADOPTION: (0.5, 0.4, 0.3, 0.2, 0.1, 0.05, 0.02, 0.01),
 }
 
 STATUS_OK = "ok"
