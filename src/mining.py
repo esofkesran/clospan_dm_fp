@@ -16,6 +16,7 @@ class RunResult:
 
     status: str
     time_s: float|None = None
+    spmf_time_s: float|None = None
     memory_mb: float|None = None
     log: str = ""
 
@@ -66,9 +67,12 @@ def run_clospan(input_path, output_path, min_support,
         return RunResult(config.STATUS_ERROR, log=log)
 
     memory = re.search(r"memory[^\d\n]*(\d+(?:\.\d+)?)", log, re.IGNORECASE)
+    spmf_time = re.search(r"Total time ~\s*(\d+)\s*ms", log)
     return RunResult(
         config.STATUS_OK,
         time_s=duration,
+        # SPMF gives milliseconds
+        spmf_time_s=int(spmf_time.group(1)) / 1000 if spmf_time else None,
         memory_mb=float(memory.group(1)) if memory else None,
         log=log,
     )

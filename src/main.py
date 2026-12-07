@@ -77,7 +77,7 @@ def plot_benchmarks(results):
         results: DataFrame returned by run_report_benchmarks.
     """
     measures = {
-        "mean_time_s": "Temps moyen (s)",
+        "mean_spmf_time_s": "Temps SPMF moyen (s)",
         "mean_memory_mb": "Mémoire moyenne (Mo)",
         "pattern_count": "Nombre de motifs fermés",
     }

@@ -60,7 +60,7 @@ SERIES_STYLES = (
     {"linewidth": 1.5, "linestyle": ":", "marker": "^", "markersize": 5},
 )
 FAILURE_MARKER_SIZES = (260, 140, 60)  # same idea for timeout markers
-LOG_SCALE_COLUMNS = ("mean_time_s", "pattern_count")
+LOG_SCALE_COLUMNS = ("mean_spmf_time_s", "pattern_count")
 
 # sequences
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"

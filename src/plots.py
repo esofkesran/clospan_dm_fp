@@ -127,10 +127,11 @@ def plot_benchmark(results, column, y_label, title):
             [config.STATUS_TIMEOUT, config.STATUS_ERROR])]
         for _, row in failed.iterrows():
             is_timeout = row["status"] == config.STATUS_TIMEOUT
-            reason = f"> {config.TIMEOUT_SECONDS} s" if is_timeout else "échec"
+            # the limit applies to the total time, Java startup included
+            reason = f"> {config.TIMEOUT_SECONDS} s au total" if is_timeout else "échec"
             label = f"{labels[group]} : {reason}"
             support = row["min_support"] * 100
-            if column == "mean_time_s" and is_timeout:
+            if column == "mean_spmf_time_s" and is_timeout:
                 axis.scatter(support, config.TIMEOUT_SECONDS, marker="X",
                              s=config.FAILURE_MARKER_SIZES[index],
                              color=line.get_color(), label=label)

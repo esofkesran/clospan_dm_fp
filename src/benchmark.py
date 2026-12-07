@@ -49,9 +49,12 @@ def run_repeated(input_path, output_path, min_support,
             break
 
     last = runs[-1]
-    summary = {"status": last.status, "mean_time_s": None, "mean_memory_mb": None}
+    summary = {"status": last.status, "mean_time_s": None,
+               "mean_spmf_time_s": None, "mean_memory_mb": None}
     if last.status == config.STATUS_OK:
         summary["mean_time_s"] = mean_or_none([run.time_s for run in runs])
+        summary["mean_spmf_time_s"] = mean_or_none(
+            [run.spmf_time_s for run in runs])
         summary["mean_memory_mb"] = mean_or_none([run.memory_mb for run in runs])
     return summary, last.log
 
@@ -109,7 +112,8 @@ def run_report_benchmarks():
             name = f"{view}_{group}_{round(min_support * 100):02d}"
             row = {"view": view, "group": group, "min_support": min_support,
                    "status": config.STATUS_SKIPPED, "mean_time_s": None,
-                   "mean_memory_mb": None, "pattern_count": None}
+                   "mean_spmf_time_s": None, "mean_memory_mb": None,
+                   "pattern_count": None}
 
             if not stopped:
                 output_path = config.PATTERNS_DIR / f"{name}.txt"
