@@ -63,19 +63,25 @@ def save_parameters():
     """Saves the software, hardware and execution parameters."""
     java = subprocess.run(["java", "-version"], capture_output=True, text=True,
                           check=False)
-    ram_bytes = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
-    cpu = platform.machine()
-    with open("/proc/cpuinfo", encoding="utf-8") as file:  # Linux only
-        for line in file:
-            if line.startswith("model name"):
-                cpu = line.split(":", 1)[1].strip()
-                break
+    # these details are read differently depending on the system
+    cpu = platform.processor() or platform.machine()
+    ram_gb = None  # stays empty where sysconf doesn't exist (Windows)
+    if hasattr(os, "sysconf"):
+        ram_gb = round(
+            os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1024**3, 1)
+
+    if os.path.exists("/proc/cpuinfo"):  # Linux gives a better CPU name
+        with open("/proc/cpuinfo", encoding="utf-8") as file:
+            for line in file:
+                if line.startswith("model name"):
+                    cpu = line.split(":", 1)[1].strip()
+                    break
 
     parameters = {
         "date": datetime.now().isoformat(timespec="seconds"),
         "system": platform.platform(),
         "cpu": cpu,
-        "ram_gb": round(ram_bytes / 1024**3, 1),
+        "ram_gb": ram_gb,
         "python": platform.python_version(),
         "java": java.stderr.splitlines()[0],
         "spmf": config.SPMF_VERSION,
