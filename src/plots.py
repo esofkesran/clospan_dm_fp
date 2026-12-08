@@ -154,3 +154,54 @@ def plot_benchmark(results, column, y_label, title):
     axis.set_ylabel(y_label)
     axis.legend(handlelength=4)  # long enough to see the line styles
     return figure
+
+
+def plot_top_patterns(patterns):
+    """Draws the most frequent patterns.
+
+    Args:
+        patterns: DataFrame sorted by decreasing support.
+
+    Returns:
+        A matplotlib Figure.
+    """
+    top = patterns.head(config.TOP_PATTERNS)
+    figure = Figure(figsize=config.HEATMAP_SIZE, layout="tight")
+    axis = figure.subplots()
+    axis.barh(top["pattern"], top["relative_support"] * 100)
+    axis.invert_yaxis()
+    axis.grid(True, alpha=config.GRID_ALPHA)
+    axis.set_axisbelow(True)
+    axis.set_title("Motifs fermés les plus fréquents")
+    axis.set_xlabel("Support relatif (%)")
+    axis.set_ylabel("Motif")
+    return figure
+
+
+def plot_retention_gaps(comparison):
+    """Draws the patterns that differ the most between the two groups.
+
+    Args:
+        comparison: DataFrame returned by compare_supports.
+
+    Returns:
+        A matplotlib Figure.
+    """
+    top = comparison.head(config.TOP_PATTERNS)
+    positions = np.arange(len(top))
+    figure = Figure(figsize=config.HEATMAP_SIZE, layout="tight")
+    axis = figure.subplots()
+    height = 0.4
+    axis.barh(positions - height / 2, top["retained_support"] * 100, height,
+              label="Fidèles")
+    axis.barh(positions + height / 2, top["churned_support"] * 100, height,
+              label="Désabonnés")
+    axis.set_yticks(positions, top["pattern"])
+    axis.invert_yaxis()
+    axis.grid(True, alpha=config.GRID_ALPHA)
+    axis.set_axisbelow(True)
+    axis.set_title("Motifs aux plus grands écarts entre les groupes")
+    axis.set_xlabel("Support relatif (%)")
+    axis.set_ylabel("Motif")
+    axis.legend(title="Statut")
+    return figure

@@ -110,3 +110,18 @@ PATTERNS_DIR = RESULTS_DIR / "patterns"
 LOGS_DIR = RESULTS_DIR / "logs"
 BENCHMARK_FILE = RESULTS_DIR / "benchmark.csv"
 PARAMETERS_FILE = RESULTS_DIR / "parameters.json"
+
+PATTERN_SEPARATOR = " -> "
+GROUP_LABELS = {GROUP_ALL: "Tous", GROUP_RETAINED: "Fidèles",
+                GROUP_CHURNED: "Désabonnés"}
+
+# retention comparison of the report
+COMPARISON_SUPPORT = 0.7  # lowest support completed by both groups
+
+# interface (supports in %)
+DEFAULT_SUPPORT_FULL = 80
+DEFAULT_SUPPORT_ADOPTION = 10
+DEFAULT_MIN_LENGTH = 2
+DEFAULT_EVENT_LIMIT = 20
+MAX_REPETITIONS = 10
+TOP_PATTERNS = 15

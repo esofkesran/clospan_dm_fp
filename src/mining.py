@@ -98,7 +98,7 @@ def read_patterns(output_path, sequence_count):
                      if token != config.SPMF_ITEMSET_END]
             support = int(support_part.split()[0])
             rows.append({
-                "pattern": " -> ".join(items),
+                "pattern": config.PATTERN_SEPARATOR.join(items),
                 "length": len(items),
                 "support": support,
                 "relative_support": support / sequence_count,

@@ -5,6 +5,7 @@ import pandas as pd
 import config
 import descriptive_stats as stats
 import plots
+import retention
 import sequences
 from benchmark import run_report_benchmarks
 from preprocessing import prepare_events
@@ -92,6 +93,30 @@ def plot_benchmarks(results):
                            dpi=config.FIGURE_DPI)
 
 
+def export_retention_comparison(events):
+    """Saves the retention comparison of the report.
+
+    Needs the patterns produced by the benchmarks.
+
+    Args:
+        events: Cleaned events.
+    """
+    percent = round(config.COMPARISON_SUPPORT * 100)
+    patterns, databases = [], []
+    for group in (config.GROUP_RETAINED, config.GROUP_CHURNED):
+        name = f"{config.VIEW_FULL}_{group}_{percent}.csv"
+        patterns.append(pd.read_csv(config.PATTERNS_DIR / name))
+        selected = sequences.filter_customers(events, group)
+        databases.append(sequences.build_sequences(selected))
+
+    comparison = retention.compare_supports(*patterns, *databases)
+    comparison.to_csv(
+        config.RESULTS_DIR / f"retention_comparison_{percent}.csv", index=False)
+    plots.plot_retention_gaps(comparison).savefig(
+        config.FIGURES_DIR / "retention_gaps.png", dpi=config.FIGURE_DPI)
+    print(comparison.head(config.TOP_PATTERNS).to_string(index=False))
+
+
 def main():
     """Entry point."""
     events, report = prepare_events()
@@ -99,6 +124,7 @@ def main():
     run_descriptive_analysis(events)
     export_sequences(events)
     plot_benchmarks(run_report_benchmarks())
+    export_retention_comparison(events)
 
 
 if __name__ == "__main__":
