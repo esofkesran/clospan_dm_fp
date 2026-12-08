@@ -24,7 +24,7 @@ Il répond à trois questions :
 
 ## Prérequis
 
-- Linux
+- Linux (système testé). Windows et macOS devraient fonctionner, mais n'ont pas été testés.
 - Git
 - Python 3 avec le module `venv` (testé avec 3.14.4)
 - Java (testé avec OpenJDK 25)
@@ -41,9 +41,18 @@ cd clospan_dm_fp
 
 ### 2. Créer et activer l'environnement virtuel
 
+Sous Linux et macOS :
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
+```
+
+Sous Windows (PowerShell) :
+
+```powershell
+py -m venv .venv
+.venv\Scripts\Activate.ps1
 ```
 
 L'environnement doit être activé dans chaque nouveau terminal.
