@@ -111,6 +111,14 @@ LOGS_DIR = RESULTS_DIR / "logs"
 BENCHMARK_FILE = RESULTS_DIR / "benchmark.csv"
 PARAMETERS_FILE = RESULTS_DIR / "parameters.json"
 
+# only used in figures, long patterns were squeezing the bars
+ITEM_SHORT_NAMES = {
+    "CALL": "C", "SMS": "S", "DATA": "D", "RECHARGE": "R",
+    "MOMO": "M", "USSD": "U", "BUNDLE": "B", "CUSTOMER_CARE": "CC",
+}
+SHORT_SEPARATOR = "→"
+KEY_ITEMS_PER_LINE = 4
+
 PATTERN_SEPARATOR = " -> "
 GROUP_LABELS = {GROUP_ALL: "Tous", GROUP_RETAINED: "Fidèles",
                 GROUP_CHURNED: "Désabonnés"}

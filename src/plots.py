@@ -156,6 +156,33 @@ def plot_benchmark(results, column, y_label, title):
     return figure
 
 
+def shorten_pattern(pattern):
+    """Abbreviates the services of a pattern.
+
+    Args:
+        pattern: Pattern with full service names.
+
+    Returns:
+        The short text, e.g. "D→R→B".
+    """
+    items = pattern.split(config.PATTERN_SEPARATOR)
+    return config.SHORT_SEPARATOR.join(
+        config.ITEM_SHORT_NAMES[item] for item in items)
+
+
+def abbreviation_key():
+    """Builds the text explaining the abbreviations.
+
+    Returns:
+        A few lines of "short = full name".
+    """
+    entries = [f"{short} = {name}"
+               for name, short in config.ITEM_SHORT_NAMES.items()]
+    step = config.KEY_ITEMS_PER_LINE
+    return "\n".join(", ".join(entries[start:start + step])
+                     for start in range(0, len(entries), step))
+
+
 def plot_top_patterns(patterns):
     """Draws the most frequent patterns.
 
@@ -168,12 +195,13 @@ def plot_top_patterns(patterns):
     top = patterns.head(config.TOP_PATTERNS)
     figure = Figure(figsize=config.HEATMAP_SIZE, layout="tight")
     axis = figure.subplots()
-    axis.barh(top["pattern"], top["relative_support"] * 100)
+    axis.barh(top["pattern"].map(shorten_pattern),
+              top["relative_support"] * 100)
     axis.invert_yaxis()
     axis.grid(True, alpha=config.GRID_ALPHA)
     axis.set_axisbelow(True)
     axis.set_title("Motifs fermés les plus fréquents")
-    axis.set_xlabel("Support relatif (%)")
+    axis.set_xlabel("Support relatif (%)\n\n" + abbreviation_key())
     axis.set_ylabel("Motif")
     return figure
 
@@ -196,12 +224,12 @@ def plot_retention_gaps(comparison):
               label="Fidèles")
     axis.barh(positions + height / 2, top["churned_support"] * 100, height,
               label="Désabonnés")
-    axis.set_yticks(positions, top["pattern"])
+    axis.set_yticks(positions, top["pattern"].map(shorten_pattern))
     axis.invert_yaxis()
     axis.grid(True, alpha=config.GRID_ALPHA)
     axis.set_axisbelow(True)
     axis.set_title("Motifs aux plus grands écarts entre les groupes")
-    axis.set_xlabel("Support relatif (%)")
+    axis.set_xlabel("Support relatif (%)\n\n" + abbreviation_key())
     axis.set_ylabel("Motif")
     axis.legend(title="Statut")
     return figure
