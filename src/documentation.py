@@ -24,6 +24,6 @@ et export CSV des résultats.
 
 ### Précautions de lecture
 - Les écarts entre groupes sont des **associations**, pas des causes.
-- Le jeu de données fourni avec le projet est **simulé**.
+- Le jeu de données généré par le projet est **simulé**.
 - La limite de temps s'applique à chaque exécution, démarrage de Java compris.
 """
