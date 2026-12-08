@@ -1,6 +1,7 @@
 """Figures of the descriptive analysis."""
 
 import numpy as np
+import pandas as pd
 from matplotlib.figure import Figure
 
 import config
@@ -215,7 +216,13 @@ def plot_retention_gaps(comparison):
     Returns:
         A matplotlib Figure.
     """
-    top = comparison.head(config.TOP_PATTERNS)
+    # half of the figure for each group, otherwise one side hides the other
+    count = config.RETENTION_PATTERNS_PER_SIDE
+    churned_side = comparison[comparison["gap_points"] > 0].nlargest(
+        count, "gap_points")
+    retained_side = comparison[comparison["gap_points"] < 0].nsmallest(
+        count, "gap_points")
+    top = pd.concat([churned_side, retained_side])
     positions = np.arange(len(top))
     figure = Figure(figsize=config.HEATMAP_SIZE, layout="tight")
     axis = figure.subplots()
@@ -228,8 +235,11 @@ def plot_retention_gaps(comparison):
     axis.invert_yaxis()
     axis.grid(True, alpha=config.GRID_ALPHA)
     axis.set_axisbelow(True)
-    axis.set_title("Motifs aux plus grands écarts entre les groupes")
+    axis.set_title("Motifs les plus typiques de chaque groupe")
     axis.set_xlabel("Support relatif (%)\n\n" + abbreviation_key())
     axis.set_ylabel("Motif")
     axis.legend(title="Statut")
+    # line between the two families of patterns
+    if len(churned_side) and len(retained_side):
+        axis.axhline(len(churned_side) - 0.5, color="black", linewidth=1)
     return figure

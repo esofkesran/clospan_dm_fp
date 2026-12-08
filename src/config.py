@@ -126,6 +126,8 @@ GROUP_LABELS = {GROUP_ALL: "Tous", GROUP_RETAINED: "Fidèles",
 # retention comparison of the report
 COMPARISON_SUPPORT = 0.7  # lowest support completed by both groups
 
+RETENTION_PATTERNS_PER_SIDE = 6
+
 # interface (supports in %)
 DEFAULT_SUPPORT_FULL = 80
 DEFAULT_SUPPORT_ADOPTION = 10
