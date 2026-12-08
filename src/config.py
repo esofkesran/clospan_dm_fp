@@ -135,3 +135,20 @@ DEFAULT_MIN_LENGTH = 2
 DEFAULT_EVENT_LIMIT = 20
 MAX_REPETITIONS = 10
 TOP_PATTERNS = 15
+
+# column names shown to the user
+DISPLAY_COLUMNS = {
+    "pattern": "Motif",
+    "length": "Longueur",
+    "support": "Nombre de clients",
+    "relative_support": "Support relatif (0 à 1)",
+    "retained_support": "Support fidèles (0 à 1)",
+    "churned_support": "Support désabonnés (0 à 1)",
+    "gap_points": "Écart (points)",
+    "customers": "Clients",
+    "mean_events": "Moyenne d'événements",
+    "median_events": "Médiane d'événements",
+    "min_events": "Minimum",
+    "max_events": "Maximum",
+    "mean_services": "Services distincts (moyenne)",
+}

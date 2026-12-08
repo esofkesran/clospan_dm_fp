@@ -23,20 +23,24 @@ RETENTION = "Rétention (fidèles / désabonnés)"
 
 @st.cache_data(show_spinner="Préparation des données...")
 def load_events(content):
-    """Prepares the uploaded file, or the project dataset if there is none.
+    """Prepares the uploaded file.
 
     Args:
-        content: Bytes of the uploaded CSV, or None.
+        content: Bytes of the uploaded CSV.
 
     Returns:
         A tuple (events, cleaning report).
     """
-    source = config.RAW_EVENTS_FILE if content is None else io.BytesIO(content)
-    return prepare_events(source)
+    return prepare_events(io.BytesIO(content))
+
+
+def clear_result():
+    """Forgets the previous results when the file changes or is removed."""
+    st.session_state.pop("result", None)
 
 
 def choose_settings(events):
-    """Draws the sidebar settings.
+    """Draws the settings of the analysis tab.
 
     Args:
         events: Cleaned events.
@@ -44,33 +48,34 @@ def choose_settings(events):
     Returns:
         A dict of the chosen settings.
     """
-    st.sidebar.header("Réglages")
-    analysis = st.sidebar.radio("Analyse", [FREQUENT, ADOPTION, RETENTION])
+    st.subheader("Réglages")
+    left, middle, right = st.columns(3)
+
+    analysis = left.radio("Analyse", [FREQUENT, ADOPTION, RETENTION])
     is_adoption = analysis == ADOPTION
 
     group = config.GROUP_ALL
     if analysis != RETENTION:
-        group = st.sidebar.selectbox(
+        group = middle.selectbox(
             "Groupe", list(config.GROUP_LABELS), format_func=config.GROUP_LABELS.get)
-
     profiles = sorted(events[config.PROFILE_COLUMN].unique())
-    profile = st.sidebar.selectbox("Profil", ["Tous"] + profiles)
+    profile = middle.selectbox("Profil", ["Tous"] + profiles)
 
     default = (config.DEFAULT_SUPPORT_ADOPTION if is_adoption
                else config.DEFAULT_SUPPORT_FULL)
-    support = st.sidebar.slider("Support minimum (%)", 1, 100, default,
-                                key=f"support_{analysis}")
+    support = middle.slider("Support minimum (%)", 1, 100, default,
+                            key=f"support_{analysis}")
 
-    last_n = None
-    if not is_adoption and st.sidebar.checkbox("Limiter aux derniers événements"):
-        last_n = st.sidebar.number_input(
-            "Nombre d'événements", min_value=1, value=config.DEFAULT_EVENT_LIMIT)
-
-    timeout = st.sidebar.number_input(
+    timeout = right.number_input(
         "Limite de temps (s)", min_value=10, value=config.TIMEOUT_SECONDS)
-    repetitions = st.sidebar.number_input(
+    repetitions = right.number_input(
         "Répétitions", min_value=1, max_value=config.MAX_REPETITIONS,
         value=config.REPETITIONS)
+
+    last_n = None
+    if not is_adoption and right.checkbox("Limiter aux derniers événements"):
+        last_n = right.number_input(
+            "Nombre d'événements", min_value=1, value=config.DEFAULT_EVENT_LIMIT)
 
     return {
         "analysis": analysis,
@@ -195,26 +200,74 @@ def show_results(result):
         st.info("Aucun motif. Essayez un support ou une longueur plus faible.")
         return
 
-    draw = plots.plot_retention_gaps if is_retention else plots.plot_top_patterns
+    if is_retention:
+        figure_title = "Comparaison des deux groupes"
+        table_title = "Supports des motifs chez les fidèles et les désabonnés"
+        draw = plots.plot_retention_gaps
+    else:
+        figure_title = "Principaux motifs"
+        table_title = "Liste des motifs fermés"
+        draw = plots.plot_top_patterns
+
+    st.subheader(figure_title)
     st.pyplot(draw(table))
-    st.dataframe(table, hide_index=True)
-    st.download_button("Exporter (CSV)", table.to_csv(index=False),
+
+    st.subheader(table_title)
+    shown = table.rename(columns=config.DISPLAY_COLUMNS)
+    st.dataframe(shown, hide_index=True)
+    st.download_button("Exporter (CSV)", shown.to_csv(index=False),
                        "resultats.csv", "text/csv")
 
 
+def show_section(title, description):
+    """Writes the title and description of a statistics section.
+
+    Args:
+        title: Section title.
+        description: Short explanation shown under the title.
+    """
+    st.subheader(title)
+    st.write(description)
+
+
 def show_statistics(events):
-    """Shows the descriptive analysis of the dataset.
+    """Shows the descriptive analysis of the uploaded file.
 
     Args:
         events: Cleaned events.
     """
+    st.info("Ces statistiques portent sur l'ensemble du fichier importé.")
     lengths = stats.customer_lengths(events)
-    st.dataframe(stats.length_summary(lengths))
+
+    show_section(
+        "Longueur des séquences",
+        "Nombre de clients et d'événements par client, au total et par statut. "
+        "La dernière colonne indique le nombre moyen de services différents utilisés.")
+    st.dataframe(stats.length_summary(lengths).rename(columns=config.DISPLAY_COLUMNS))
+
+    show_section(
+        "Fréquence des services",
+        "Nombre total d'événements de chaque service. "
+        "Un même client peut compter plusieurs fois.")
     st.pyplot(plots.plot_event_frequencies(stats.event_frequencies(events)))
+
+    show_section(
+        "Répartition des longueurs",
+        "Part des clients de chaque groupe selon leur nombre d'événements.")
     st.pyplot(plots.plot_length_histogram(lengths))
+
+    show_section(
+        "Enchaînements immédiats",
+        "Chaque ligne indique, après un service donné, la part de chaque service "
+        "utilisé juste ensuite (total de 100 % par ligne, aux arrondis près).")
     st.pyplot(plots.plot_heatmap(
         stats.transition_matrix(events), "Transitions entre services consécutifs",
         "Service suivant", "Service courant"))
+
+    show_section(
+        "Ordre d'adoption",
+        "Pour chaque service, position à laquelle les clients l'utilisent pour la "
+        "première fois dans la période observée (1 = premier service).")
     st.pyplot(plots.plot_heatmap(
         stats.adoption_rank_matrix(events), "Rang de première utilisation des services",
         "Rang d'adoption", "Service", x_rotation=0))
@@ -223,24 +276,35 @@ def show_statistics(events):
 def main():
     """Builds the page."""
     st.title("Analyse des comportements clients")
-    uploaded = st.sidebar.file_uploader("Importer des événements (CSV)", type="csv")
-    try:
-        events, _ = load_events(None if uploaded is None else uploaded.getvalue())
-    except (ValueError, FileNotFoundError) as error:
-        st.error(str(error))
-        st.stop()
+    uploaded = st.file_uploader("Importer des événements (CSV)", type="csv",
+                                on_change=clear_result)
 
-    settings = choose_settings(events)
+    events = None
+    if uploaded is not None:
+        try:
+            events, _ = load_events(uploaded.getvalue())
+        except ValueError as error:
+            st.error(str(error))
+
     analysis_tab, statistics_tab, documentation_tab = st.tabs(
         ["Analyse", "Statistiques", "Documentation"])
 
+    with documentation_tab:
+        st.markdown(DOCUMENTATION)
+
+    if events is None:
+        for tab in (analysis_tab, statistics_tab):
+            tab.info("Importez un fichier CSV pour commencer.")
+        return
+
     with analysis_tab:
+        settings = choose_settings(events)
         if st.button("Lancer CloSpan", type="primary"):
             try:
                 with st.spinner("Fouille en cours..."):
                     st.session_state["result"] = run_analysis(events, settings)
             except (ValueError, FileNotFoundError) as error:
-                st.session_state.pop("result", None)
+                clear_result()
                 st.error(str(error))
         # kept in the session so widgets don't erase the results
         if "result" in st.session_state:
@@ -248,8 +312,6 @@ def main():
 
     with statistics_tab:
         show_statistics(events)
-    with documentation_tab:
-        st.markdown(DOCUMENTATION)
 
 
 main()
