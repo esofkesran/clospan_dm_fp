@@ -5,8 +5,10 @@ __pycache__/
 
 # generated files
 data/processed/*
+data/raw/*
 results/*
 !data/processed/.gitkeep
+!data/raw/.gitkeep
 !results/.gitkeep
 
 # SPMF is downloaded separately
